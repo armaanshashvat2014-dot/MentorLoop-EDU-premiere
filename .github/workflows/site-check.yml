@@ -1,0 +1,51 @@
+name: MentorLoop site checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.html"
+      - "*.css"
+      - "*.js"
+      - ".github/workflows/site-check.yml"
+  pull_request:
+    paths:
+      - "*.html"
+      - "*.css"
+      - "*.js"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check shared JavaScript syntax
+        run: node --check --input-type=module < mentorloop-core.js
+      - name: Check shared stylesheet and page wiring
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          pages = [
+              "index.html", "home.html", "dashboard.html", "games.html",
+              "focus.html", "leaderboard.html", "points.html", "battle.html"
+          ]
+          css = Path("premiere.css").read_text(encoding="utf-8")
+          if css.count("{") != css.count("}"):
+              raise SystemExit("premiere.css has unbalanced braces")
+
+          for name in pages:
+              page = Path(name).read_text(encoding="utf-8")
+              if 'href="premiere.css?v=1"' not in page:
+                  raise SystemExit(f"{name} is missing the shared stylesheet")
+              if not page.rstrip().lower().endswith("</html>"):
+                  raise SystemExit(f"{name} does not end with </html>")
+              if page.rstrip().endswith("```"):
+                  raise SystemExit(f"{name} contains a stray Markdown fence")
+
+          print("All eight pages load premiere.css and have complete HTML endings.")
+          print("The shared stylesheet has balanced braces.")
+          PY
