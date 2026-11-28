@@ -515,6 +515,7 @@ font-size:44px;
 </head>
 
 <body>
+<script type="module" src="mentorloop-core.js"></script>
 
 <div class="orb orb1"></div>
 <div class="orb orb2"></div>
@@ -570,6 +571,7 @@ Points
 
 </div>
 
+<div class="card" style="margin-top:30px"><h2>🎖️ Level &amp; Badges</h2><br><div id="levelBox"></div><div id="badgesBox"></div></div>
 <div class="grid">
 
 <div class="card">
@@ -732,6 +734,8 @@ check:data=>
 (data.friendsAdded || 0) >= 1
 },
 
+{id:"focus",title:"Finish a Focus Session",reward:50,check:data=>(data.focusSessions||0)>=1},
+
 {
 id:"streak",
 title:"Daily Login",
@@ -807,11 +811,7 @@ currentPublicId
 const snap =
 await getDoc(activityRef);
 
-activityData =
-
-snap.exists()
-? snap.data()
-: {};
+activityData = (snap.exists() && snap.data().day === ML.today()) ? snap.data() : {};
 
 }
 
@@ -838,8 +838,7 @@ snap.data();
 totalPoints =
 data.points || 0;
 
-completedToday =
-data.completedMissions || [];
+completedToday = data.missionDay === ML.today() ? (data.completedMissions || []) : [];
 
 }
 
@@ -849,7 +848,7 @@ data.completedMissions || [];
 
 async function autoCompleteMissions(){
 
-let changed = false;
+let changed = false; window.__earned = 0;
 
 for(const mission of missions){
 
@@ -872,8 +871,7 @@ completedToday.push(
 mission.id
 );
 
-totalPoints +=
-mission.reward;
+totalPoints += mission.reward; window.__earned += mission.reward;
 
 changed = true;
 
@@ -903,7 +901,7 @@ currentPublicId
 
 {
 
-points:totalPoints,
+points:increment(window.__earned||0), missionDay:ML.today(),
 
 completedMissions:
 completedToday,
@@ -1043,4 +1041,3 @@ document
 </body>
 </html>
 ```
-
