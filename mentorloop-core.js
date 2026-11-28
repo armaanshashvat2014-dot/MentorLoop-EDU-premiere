@@ -112,6 +112,15 @@ const nl = $(".nav-links");
 if (nl) [["points.html","Missions"],["focus.html","Focus"]].forEach(([h,t]) => {
   if (!nl.querySelector(`a[href="${h}"]`)) { const a = document.createElement("a"); a.href = h; a.textContent = t; nl.appendChild(a); }
 });
+
+if (nl) {
+  const currentPage = location.pathname.split("/").pop() || "home.html";
+  nl.querySelectorAll("a[href]").forEach(a => {
+    const destination = new URL(a.getAttribute("href"), location.href).pathname.split("/").pop();
+    if (destination === currentPage) a.setAttribute("aria-current", "page");
+  });
+}
+
 const pr = $(".profile");
 if (pr) {
   const b = document.createElement("button"); b.className = "ml-out"; b.textContent = "Sign out";
