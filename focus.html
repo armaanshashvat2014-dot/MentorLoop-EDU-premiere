@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#020617">
+<title>MentorLoop Focus Zone</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top left,#0891b2 0%,transparent 30%),radial-gradient(circle at bottom right,#8b5cf6 0%,transparent 30%),#020617;color:#fff;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:40px 40px;z-index:-2}
+.navbar{position:fixed;top:0;left:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:20px 40px;background:rgba(15,23,42,.72);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06);z-index:999}
+.logo{font-size:28px;font-weight:900}
+.logo span,.grad{background:linear-gradient(90deg,#22d3ee,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:28px}
+.nav-links a{text-decoration:none;color:#cbd5e1;font-weight:700;transition:.3s}
+.nav-links a:hover{color:#fff}
+.main{padding:130px 24px 40px;max-width:1100px;margin:auto}
+.hero{text-align:center}
+.hero h1{font-size:64px;font-weight:900;line-height:1}
+.hero p{margin-top:14px;color:#94a3b8;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-top:34px}
+.card{background:rgba(15,23,42,.72);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(20px);border-radius:32px;padding:30px}
+.card h2{font-size:26px;margin-bottom:18px}
+.modes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.mode,.btn{border:none;border-radius:16px;padding:12px 18px;font:800 15px Inter,sans-serif;color:#fff;background:rgba(255,255,255,.06);cursor:pointer;transition:.25s}
+.mode.on{background:rgba(34,211,238,.18);outline:1px solid rgba(34,211,238,.5)}
+.btn{background:linear-gradient(90deg,#22d3ee,#8b5cf6)}
+.btn:hover,.mode:hover{transform:translateY(-3px)}
+.btn.ghost{background:rgba(255,255,255,.08)}
+.ring{position:relative;width:260px;height:260px;margin:26px auto}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}
+.ring .bg{stroke:rgba(255,255,255,.08)}
+.ring .fg{stroke:url(#g);stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+#time{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900}
+.ctrl{display:flex;gap:12px;justify-content:center}
+.stats{display:flex;justify-content:center;gap:28px;margin-top:22px;color:#94a3b8;font-weight:700}
+.add{display:flex;gap:10px;margin-bottom:14px}
+.add input{flex:1;padding:14px;border:none;outline:none;border-radius:16px;background:rgba(255,255,255,.07);color:#fff;font-size:15px}
+.task{display:flex;align-items:center;gap:12px;padding:14px;margin-top:10px;border-radius:16px;background:rgba(255,255,255,.04)}
+.task input{width:20px;height:20px;accent-color:#22d3ee}
+.task span{flex:1;word-break:break-word}
+.task.done span{text-decoration:line-through;color:#64748b}
+.task button{background:none;border:none;color:#f87171;font-size:18px;cursor:pointer}
+.tip{color:#94a3b8;line-height:1.7;margin-top:18px;font-size:14px}
+@media(max-width:768px){.navbar{padding:18px 20px}.hero h1{font-size:42px}.main{padding:120px 16px 20px}}
+</style>
+</head>
+<body>
+<script type="module" src="mentorloop-core.js"></script>
+
+<nav class="navbar">
+  <div class="logo">MentorLoop <span>EDU</span></div>
+  <div class="nav-links">
+    <a href="home.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="games.html">Games</a>
+    <a href="leaderboard.html">Leaderboard</a>
+  </div>
+  <div class="profile"></div>
+</nav>
+
+<div class="main">
+  <div class="hero">
+    <h1>Focus <span class="grad">Zone</span></h1>
+    <p>Study in focused sprints. Every completed focus minute earns XP.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card" style="text-align:center">
+      <h2>⏱️ Pomodoro Timer</h2>
+      <div class="modes" id="modes">
+        <button class="mode on" data-m="focus" data-min="25">Focus 25</button>
+        <button class="mode" data-m="focus" data-min="45">Deep 45</button>
+        <button class="mode" data-m="short" data-min="5">Break 5</button>
+        <button class="mode" data-m="long" data-min="15">Long 15</button>
+      </div>
+      <div class="ring">
+        <svg width="260" height="260" viewBox="0 0 260 260">
+          <defs><linearGradient id="g"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+          <circle class="bg" cx="130" cy="130" r="118"/>
+          <circle class="fg" id="fg" cx="130" cy="130" r="118" stroke-dasharray="741.4" stroke-dashoffset="0"/>
+        </svg>
+        <div id="time">25:00</div>
+      </div>
+      <div class="ctrl">
+        <button class="btn" id="go">Start</button>
+        <button class="btn ghost" id="reset">Reset</button>
+      </div>
+      <div class="stats"><span>🍅 Today: <b id="sessions">0</b></span><span>⏳ Minutes: <b id="mins">0</b></span></div>
+      <p class="tip">XP is only awarded when a focus session finishes. Leaving the timer running in another tab is fine.</p>
+    </div>
+
+    <div class="card">
+      <h2>✅ Study Tasks</h2>
+      <div class="add"><input id="newTask" placeholder="What will you study?" maxlength="80"><button class="btn" id="addTask">+ Add</button></div>
+      <div id="tasks"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const C = 741.4;
+  let mode = "focus", total = 25*60, left = total, end = 0, timer = null;
+  const dayKey = () => "ml_focus_" + new Date().toLocaleDateString("en-CA");
+  const getDay = () => { try { return JSON.parse(localStorage.getItem(dayKey())) || {s:0,m:0}; } catch(e){ return {s:0,m:0}; } };
+  const fmt = s => String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
+
+  function draw(){
+    $("time").textContent = fmt(left);
+    $("fg").style.strokeDashoffset = C * (1 - left/total);
+    document.title = (timer ? fmt(left) + " · " : "") + "MentorLoop Focus Zone";
+    const d = getDay(); $("sessions").textContent = d.s; $("mins").textContent = d.m;
+  }
+  function setMode(m, min){
+    stop(); mode = m; total = left = min*60; $("go").textContent = "Start"; draw();
+  }
+  function stop(){ clearInterval(timer); timer = null; }
+  function beep(){
+    try{ const a = new (window.AudioContext||window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+      o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = .15; o.start(); o.stop(a.currentTime + .5);
+    }catch(e){}
+  }
+  function finish(){
+    stop(); beep();
+    if(mode === "focus"){
+      const min = Math.round(total/60), d = getDay();
+      localStorage.setItem(dayKey(), JSON.stringify({s:d.s+1, m:d.m+min}));
+      if(window.ML){ ML.addXP(min); ML.track("focusSessions"); }
+      setMode("short", 5);
+    } else setMode("focus", 25);
+    $("go").textContent = "Start";
+  }
+  function tick(){
+    left = Math.max(0, Math.round((end - Date.now())/1000));
+    draw(); if(left <= 0) finish();
+  }
+  $("go").onclick = () => {
+    if(timer){ stop(); $("go").textContent = "Resume"; draw(); return; }
+    end = Date.now() + left*1000; timer = setInterval(tick, 500); $("go").textContent = "Pause"; tick();
+  };
+  $("reset").onclick = () => setMode(mode, total/60);
+  $("modes").onclick = e => {
+    const b = e.target.closest(".mode"); if(!b) return;
+    document.querySelectorAll(".mode").forEach(x => x.classList.remove("on")); b.classList.add("on");
+    setMode(b.dataset.m, +b.dataset.min);
+  };
+
+  /* TASKS */
+  let tasks = []; try{ tasks = JSON.parse(localStorage.getItem("ml_tasks")) || []; }catch(e){}
+  const save = () => localStorage.setItem("ml_tasks", JSON.stringify(tasks));
+  function renderTasks(){
+    const box = $("tasks"); box.innerHTML = "";
+    if(!tasks.length){ box.innerHTML = '<p class="tip">No tasks yet. Add your first study goal 🎯</p>'; return; }
+    tasks.forEach((t,i) => {
+      const d = document.createElement("div"); d.className = "task" + (t.d ? " done" : "");
+      const c = document.createElement("input"); c.type = "checkbox"; c.checked = t.d;
+      c.onchange = () => { tasks[i].d = c.checked; save(); renderTasks(); if(c.checked && window.ML) ML.toast("Nice work! ✅"); };
+      const s = document.createElement("span"); s.textContent = t.t;
+      const x = document.createElement("button"); x.textContent = "✕"; x.onclick = () => { tasks.splice(i,1); save(); renderTasks(); };
+      d.append(c, s, x); box.appendChild(d);
+    });
+  }
+  function addTask(){
+    const v = $("newTask").value.trim(); if(!v) return;
+    tasks.unshift({t:v, d:false}); $("newTask").value = ""; save(); renderTasks();
+  }
+  $("addTask").onclick = addTask;
+  $("newTask").onkeydown = e => { if(e.key === "Enter") addTask(); };
+
+  draw(); renderTasks();
+})();
+</script>
+</body>
+</html>
