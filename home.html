@@ -565,6 +565,7 @@ font-size:17px;
 </head>
 
 <body>
+<script type="module" src="mentorloop-core.js"></script>
 
 <!-- GLOW -->
 
@@ -653,7 +654,11 @@ Open Dashboard
 
 <!-- GRID -->
 
+<div class="card" style="max-width:760px;margin:0 auto 10px"><div id="levelBox"></div></div>
 <div class="grid">
+
+<a href="focus.html" class="card"><div class="card-icon">⏱️</div><h2>Focus Zone</h2><p>Pomodoro timer and study tasks. Earn XP for every focused minute.</p></a>
+
 
 <a
 href="games.html"
@@ -730,7 +735,7 @@ Access classroom tools, student analytics, and resources.
 </a>
 
 <a
-href="https://learning-ai-2.streamlit.app/"
+href="https://learning-ai-2.streamlit.app/" target="_blank" rel="noopener" onclick="window.ML&&ML.track('aiQuestions')"
 class="card"
 >
 
