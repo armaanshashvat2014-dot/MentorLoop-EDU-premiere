@@ -612,6 +612,7 @@ font-size:26px;
 </head>
 
 <body>
+<script type="module" src="mentorloop-core.js"></script>
 
 <div class="orb orb1"></div>
 <div class="orb orb2"></div>
@@ -1383,6 +1384,48 @@ ${matchedPairs}/8`;
 
 initializeToken();
 
+</script>
+<script>
+/* ===== MentorLoop upgrades (overrides; originals untouched) ===== */
+window.isRelevant=function(){return true}; /* old filter dropped most questions */
+let __combo=0,__won=false;
+(function(){
+ const st=window.startTriviaQuiz;
+ window.startTriviaQuiz=async function(c,t){
+  window.__last=[c,t];__combo=0;
+  await st(c,t);
+  if(document.querySelector('#question .loader')){
+   document.getElementById('question').innerHTML='⏳ No questions right now. Wait 5 seconds and try again.';
+   document.getElementById('score').innerHTML='<button class="option-btn" onclick="startTriviaQuiz(...__last)">Retry</button>';
+  }
+ };
+ const fc=window.flipCard,om=window.openMemoryGame;
+ window.openMemoryGame=function(){__won=false;om()};
+ window.flipCard=function(card){
+  fc(card);
+  if(matchedPairs===8&&!__won){__won=true;
+   if(window.ML){ML.track('memoryGames');ML.addXP(moveCount<=14?50:30)}}
+ };
+})();
+window.checkAnswer=function(answer){
+ const q=currentQuiz[currentIndex],right=decodeHTML(q.correct_answer),pick=decodeHTML(answer),ok=pick===right;
+ document.querySelectorAll('#options .option-btn').forEach(b=>{
+  b.disabled=true;
+  if(b.textContent===right)b.style.background='#10b981';
+  else if(!ok&&b.textContent===pick)b.style.background='#ef4444';
+ });
+ if(ok){currentScore++;__combo++;if(window.ML)ML.addXP(10+(__combo>=3?5:0),true)}else __combo=0;
+ setTimeout(()=>{
+  currentIndex++;
+  if(currentIndex<currentQuiz.length){showQuestion();return}
+  const n=currentQuiz.length,perfect=currentScore===n;
+  document.getElementById('question').innerHTML=(perfect?'🏆 Perfect Score!':currentScore>=n/2?'🎉 Great job!':'💪 Keep practicing!');
+  document.getElementById('options').innerHTML='<button class="option-btn" onclick="startTriviaQuiz(...__last)">Play again</button>';
+  const xp=currentScore*10+(perfect?50:0);
+  document.getElementById('score').innerHTML='Final Score: '+currentScore+'/'+n+' • +'+xp+' XP earned'+(__combo>=3?' • 🔥 combo bonus':'');
+  if(window.ML){ML.track('quizzesCompleted');if(perfect)ML.addXP(50);ML.toast('Quiz complete: +'+xp+' XP ⚡')}
+ },900);
+};
 </script>
 <script type="module">
 
