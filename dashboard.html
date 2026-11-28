@@ -634,6 +634,8 @@ grid-template-columns:1fr;
 </head>
 
 <body>
+<script type="module" src="mentorloop-core.js"></script>
+<span id="xpDisplay" hidden></span>
 
 <div class="orb orb1"></div>
 <div class="orb orb2"></div>
@@ -741,6 +743,7 @@ class="stat"
 
 </div>
 
+<div class="card" style="margin-top:26px"><h2>🎖️ Level &amp; Badges</h2><br><div id="levelBox"></div><div id="badgesBox"></div></div>
 <div class="grid">
 
 <div class="card">
@@ -752,6 +755,8 @@ class="stat"
 <br>
 
 <div class="nav-grid">
+<a href="focus.html" class="nav-btn">⏱️<h3>Focus Zone</h3></a>
+<a href="points.html" class="nav-btn">🎯<h3>Daily Missions</h3></a>
 
 <a
 href="games.html"
@@ -793,7 +798,7 @@ Teacher Zone
 </a>
 
 <a
-href="https://learning-ai-2.streamlit.app/"
+href="https://learning-ai-2.streamlit.app/" target="_blank" rel="noopener" onclick="window.ML&&ML.track('aiQuestions')"
 class="nav-btn"
 >
 
@@ -805,7 +810,7 @@ AI Doubt Solver 1
 
 </a>
 <a
-href="https://unlock-your-buddy.lovable.app"
+href="https://unlock-your-buddy.lovable.app" target="_blank" rel="noopener" onclick="window.ML&&ML.track('aiQuestions')"
 class="nav-btn"
 >
 
@@ -1136,8 +1141,6 @@ lbRef,
 
 {
 
-points:points,
-
 streak:streak,
 
 lastLogin:today
@@ -1232,11 +1235,11 @@ div.innerHTML =
 <div>
 
 <div class="friend-name">
-${data.name}
+${ML.esc(data.name)}
 </div>
 
 <div class="friend-id">
-ID: ${data.publicId}
+ID: ${ML.esc(data.publicId)}
 </div>
 
 </div>
@@ -1390,9 +1393,7 @@ document
 
 loadFriends();
 
-alert(
-"Friend added successfully!"
-);
+ML.track("friendsAdded");ML.toast("Friend added! 🎉");
 
 }
 
@@ -1550,9 +1551,7 @@ points;
 
 /* DAILY LOGIN */
 
-trackActivity(
-"dailyLogin"
-);
+if(window.ML)ML.track("dailyLogin",1,true);
 
 });
 
