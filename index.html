@@ -239,6 +239,8 @@ color:#94a3b8;
 
 }
 
+onAuthStateChanged(auth,u=>{if(u&&!window.__loggingIn&&localStorage.getItem("mentorloop_public_id"))location.replace("home.html")});
+
 /* BUTTON */
 
 .login-btn{
@@ -531,6 +533,7 @@ GoogleAuthProvider,
 signInWithPopup,
 signInWithRedirect,
 getRedirectResult,
+onAuthStateChanged,
 browserLocalPersistence,
 setPersistence
 
@@ -662,8 +665,7 @@ publicId,
 uid:
 user.uid,
 
-createdAt:
-Date.now()
+...(mapSnap.exists()?{lastLoginAt:Date.now()}:{createdAt:Date.now(),lastLoginAt:Date.now()})
 
 },
 
@@ -671,33 +673,11 @@ Date.now()
 
 );
 
-/* LEADERBOARD */
-
-await setDoc(
-
-doc(
-db,
-"leaderboard",
-publicId
-),
-
-{
-
-name:
-user.displayName || "User",
-
-points:0,
-
-streak:0,
-
-publicId:
-publicId
-
-},
-
-{merge:true}
-
-);
+/* LEADERBOARD (never reset existing points) */
+const lbRef=doc(db,"leaderboard",publicId);
+const lbSnap=await getDoc(lbRef);
+const lbBase={name:user.displayName||"User",photo:user.photoURL||"",publicId:publicId};
+await setDoc(lbRef,lbSnap.exists()?lbBase:{...lbBase,points:0,streak:0},{merge:true});
 
 /* GO HOME */
 
@@ -708,7 +688,7 @@ location.href =
 
 /* LOGIN */
 
-async function login(){
+async function login(){window.__loggingIn=true;
 
 try{
 
@@ -758,6 +738,8 @@ alert(err.message);
 }
 
 }
+
+onAuthStateChanged(auth,u=>{if(u&&!window.__loggingIn&&localStorage.getItem("mentorloop_public_id"))location.replace("home.html")});
 
 /* BUTTON */
 
