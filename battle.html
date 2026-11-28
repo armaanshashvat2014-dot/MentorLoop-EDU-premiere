@@ -689,6 +689,7 @@ font-size:14px;
 </head>
 
 <body>
+<script type="module" src="mentorloop-core.js"></script>
 
 <div
 class="countdown"
@@ -1642,6 +1643,58 @@ ${p.score} pts
 
 }
 
+</script>
+<script>
+/* ===== MentorLoop battle upgrades (overrides; originals untouched) ===== */
+(function(){
+ const EX={
+ Science:["Which planet is known as the Red Planet?|Mars|Venus|Jupiter|Saturn","What gas do plants absorb for photosynthesis?|Carbon dioxide|Oxygen|Nitrogen|Helium","What is the center of an atom called?|Nucleus|Orbit|Shell|Membrane","Which organ pumps blood in the human body?|Heart|Lungs|Liver|Kidney","Water boils at what temperature at sea level?|100°C|50°C|150°C|0°C","What force pulls objects toward Earth?|Gravity|Friction|Magnetism|Tension","Which is the largest planet in our solar system?|Jupiter|Earth|Mars|Neptune","What is the chemical symbol for gold?|Au|Ag|Gd|Go"],
+ Coding:["What does CSS stand for?|Cascading Style Sheets|Computer Style Sheets|Creative Style System|Colorful Style Sheets","Which symbol starts a single-line comment in Python?|#|//|<!--|%","Which language runs natively in web browsers?|JavaScript|Python|C++|Java","What does a loop do?|Repeats code|Stores files|Deletes bugs|Draws images","Which data type holds True or False?|Boolean|Integer|String|Float","What is 1010 in binary in decimal?|10|5|12|8","What is a 'bug' in programming?|An error in code|A fast function|A variable|A server","Which HTML tag creates a hyperlink?|<a>|<p>|<img>|<div>"],
+ History:["Who was the first President of the United States?|George Washington|Abraham Lincoln|Thomas Jefferson|John Adams","Which civilization built the pyramids of Giza?|Egyptians|Romans|Greeks|Mayans","In which year did World War II end?|1945|1939|1918|1950","Who is called the Father of the Nation in India?|Mahatma Gandhi|Jawaharlal Nehru|Sardar Patel|B. R. Ambedkar","The French Revolution began in which year?|1789|1689|1815|1848","Julius Caesar ruled which empire?|Roman Empire|Ottoman Empire|Mughal Empire|Persian Empire","In which year did India gain independence?|1947|1950|1935|1942","Who painted the Mona Lisa?|Leonardo da Vinci|Michelangelo|Raphael|Van Gogh"]};
+ const val=id=>document.getElementById(id).value;
+ function mq(g,d){
+  const m={Easy:1,Medium:2,Hard:3}[d]||1,r=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,s=g*m*4,t=r(0,m>1?3:2);let a,b;
+  if(t==0){a=r(5,s*2);b=r(5,s*2);return{q:a+" + "+b+" = ?",correct:""+(a+b)}}
+  if(t==1){a=r(s,s*3);b=r(2,s);return{q:a+" - "+b+" = ?",correct:""+(a-b)}}
+  if(t==2){a=r(2,5+g+m*2);b=r(2,5+g+m*3);return{q:a+" × "+b+" = ?",correct:""+a*b}}
+  b=r(2,5+g);a=b*r(2,9+m*2);return{q:a+" ÷ "+b+" = ?",correct:""+a/b};
+ }
+ /* every subject/grade/difficulty now works (before, only Grade 5 Easy did) */
+ window.generateRace=function(){
+  const sub=val('subject');let pool=[];
+  if(sub==='Math'){for(let i=0;i<10;i++)pool.push(mq(+val('grade'),val('difficulty')))}
+  else{
+   const seen=new Set(),add=x=>{if(!seen.has(x.q)){seen.add(x.q);pool.push(x)}};
+   Object.values(questionBank[sub]||{}).forEach(g=>Object.values(g).forEach(a=>a.forEach(add)));
+   (EX[sub]||[]).forEach(l=>{const[p,...o]=l.split('|'),c=o[0],sh=o.slice().sort(()=>Math.random()-.5);add({q:p,o:sh,a:sh.indexOf(c)})});
+  }
+  raceQuestions=shuffle(pool).slice(0,10);
+ };
+ /* fair AI: rivals advance once per question, strength follows difficulty */
+ window.enemyMove=function(){};
+ const nq=window.nextQuestion;
+ window.nextQuestion=function(){
+  const p={Easy:.45,Medium:.6,Hard:.75}[val('difficulty')]||.5;
+  players.slice(1).forEach(x=>{if(Math.random()<p)x.score+=10});
+  moveCars();nq();
+ };
+ window.moveCars=function(){
+  players.forEach((p,i)=>{const c=document.getElementById('car'+i);if(c)c.style.left=Math.min(p.score*.9,90)+'%'});
+  document.getElementById('myScore').innerText=players[0].score;
+  document.getElementById('enemyScore').innerText=Math.max(...players.slice(1).map(p=>p.score));
+ };
+ /* results + tracking (the old tracking function was never reachable) */
+ let done=false;const sr=window.startRace;
+ window.startRace=function(){done=false;return sr()};
+ window.finishRace=function(){
+  if(done)return;done=true;clearInterval(timerInterval);
+  const sorted=[...players].sort((a,b)=>b.score-a.score),win=sorted[0].name==='YOU';
+  document.getElementById('winner').style.display='flex';
+  document.getElementById('winnerText').innerText=win?'🥇 You Won!':'💀 '+sorted[0].name+' Won';
+  document.getElementById('winnerDesc').innerHTML=sorted.map((p,i)=>'<div style="margin-top:10px;font-size:18px">'+(i+1)+'. '+p.name+' — '+p.score+' pts</div>').join('')+'<div style="margin-top:16px;color:#7dd3fc;font-weight:800">+'+(15+players[0].score+(win?50:0))+' XP</div>';
+  if(window.ML){ML.track('battleRaces');if(win)ML.track('battleWins');ML.addXP(15+players[0].score+(win?50:0),true)}
+ };
+})();
 </script>
 <script type="module">
 
