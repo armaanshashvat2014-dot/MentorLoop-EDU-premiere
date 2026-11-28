@@ -345,6 +345,7 @@ align-items:flex-start;
 </style>
 </head>
 <body>
+<script type="module" src="mentorloop-core.js"></script>
 
 <div class="orb orb1"></div>
 <div class="orb orb2"></div>
@@ -406,6 +407,7 @@ win battles, maintain streaks, and dominate MentorLoop.
 🏅 Global Rankings
 </h2>
 
+<input id="lbSearch" placeholder="🔍 Search players..." style="width:100%;padding:16px;margin-bottom:20px;border:none;outline:none;border-radius:18px;background:rgba(255,255,255,.06);color:#fff;font-size:15px">
 <div id="leaderboard">
 
 <div class="loading">
@@ -425,9 +427,7 @@ from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 
 import {
 getFirestore,
-collection,
-getDocs
-}
+collection,getDocs,query,orderBy,limit}
 from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -470,9 +470,7 @@ async function loadLeaderboard(){
 try{
 
 const snap =
-await getDocs(
-collection(db,"leaderboard")
-);
+await getDocs(query(collection(db,"leaderboard"),orderBy("points","desc"),limit(100)));
 
 let players = [];
 
@@ -496,8 +494,8 @@ points:
 data.points || 0,
 
 streak:
-data.streak || 0
-
+data.streak || 0,
+last:data.lastLogin||""
 });
 
 });
@@ -530,9 +528,7 @@ function renderStats(players){
 
 const top = players[0]?.points || 0;
 
-const online = Math.floor(
-players.length * 0.7
-);
+const online = players.filter(p=>p.last===new Date().toDateString()).length;
 
 document
 .getElementById("totalPlayers")
@@ -579,11 +575,11 @@ ${medals[index]}
 
 <img
 class="pfp"
-src="${player.photo}"
+src="${ML.esc(player.photo)}" loading="lazy" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=U'"
 >
 
 <h2>
-${player.name}
+${ML.esc(player.name)}
 </h2>
 
 <p>
@@ -647,13 +643,13 @@ ${rankDisplay}
 
 <img
 class="player-photo"
-src="${player.photo}"
+src="${ML.esc(player.photo)}" loading="lazy" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=U'"
 >
 
 <div class="player-info">
 
 <h3>
-${player.name}
+${ML.esc(player.name)}
 ${isYou ? '(You)' : ''}
 </h3>
 
@@ -682,6 +678,7 @@ loadLeaderboard();
 
 </script>
 
+<script>document.addEventListener('input',e=>{if(e.target.id!=='lbSearch')return;const q=e.target.value.toLowerCase();document.querySelectorAll('#leaderboard .player').forEach(p=>p.style.display=p.textContent.toLowerCase().includes(q)?'':'none')})</script>
 </body>
 </html>
 ```
